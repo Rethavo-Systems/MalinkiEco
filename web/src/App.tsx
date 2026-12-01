@@ -92,7 +92,8 @@ import {
   paymentDetails,
   roleLabel,
 } from './utils'
-import { AppNavigation, GateIcon } from './components/AppNavigation'
+import { AppNavigation } from './components/AppNavigation'
+import { GateButton } from './components/GateButton'
 import { PageNotice } from './components/PageNotice'
 import './App.css'
 import './AppModern.css'
@@ -347,14 +348,6 @@ function App() {
   const gateOpeningGlobally = gateOpeningLockUntilClient > gateClockNow
   const gateClockUntilClient = Math.max(gateCooldownUntilClient, gateOpeningLockUntilClient)
   const gateDebtBlocked = !isAdmin && Number(profile?.balance ?? 0) <= GATE_DEBT_BLOCK_THRESHOLD
-  const gateDisabled = gateOpening || gateOpeningGlobally || gateCoolingDown || gateDebtBlocked || gateAvailability.state === 'unavailable' || gateAvailability.state === 'checking'
-  const gateButtonHint = gateDebtBlocked
-    ? 'Недоступно при долге от 5 000 ₽'
-    : gateOpening || gateOpeningGlobally
-      ? 'Активация'
-    : gateCoolingDown
-      ? `Подождите ${gateCooldownRemainingSeconds} сек.`
-      : gateAvailability.state === 'checking' ? 'Проверяем связь…' : gateAvailability.state === 'available' ? 'Сервис доступен' : gateAvailability.reason
   const pendingPaymentRequestsCount = pendingRequestCount(paymentRequests)
   const pendingRegistrationRequestsCount =
     pendingRequestCount(registrationRequests)
@@ -1682,20 +1675,9 @@ function App() {
             <strong>{profile.balance.toLocaleString('ru-RU')} ₽</strong>
           </button>
           <div className="topbar-control-stack" aria-label="Быстрые действия">
-            <button
-              className={`gate-open-button ${gateOpening || gateOpeningGlobally ? 'is-busy' : ''} ${gateCoolingDown ? 'is-cooling' : ''} ${gateDebtBlocked ? 'is-debt-blocked' : ''}`}
-              type="button"
-              onClick={() => void handleOpenGate()}
-              disabled={gateDisabled}
-              aria-label="Открыть ворота"
-              title="Открыть ворота"
-            >
-              <span className="gate-open-button__main">
-                <GateIcon />
-                <span>Открыть ворота</span>
-              </span>
-              <span className="gate-open-button__hint">{gateButtonHint}</span>
-            </button>
+            <GateButton availability={gateAvailability.state} opening={gateOpening || gateOpeningGlobally}
+              cooldownSeconds={gateCooldownRemainingSeconds} debtBlocked={gateDebtBlocked}
+              onOpen={() => void handleOpenGate()} />
             <div className="topbar-icon-buttons">
               <button className="topbar-icon-button" type="button" onClick={() => setSettingsOpen(true)} aria-label="Настройки" title="Настройки">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
